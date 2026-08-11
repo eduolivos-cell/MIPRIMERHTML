@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medidas de Dispersión · Estadística para Ingenieros · Ing. Eduardo Olivos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+  :root{
+    --bg:#050508; --card:#10101a; --card2:#161625;
+    --cyan:#00f0ff; --magenta:#ff2d95; --yellow:#ffe600;
+    --green:#39ff88; --orange:#ff9100; --purple:#b967ff;
+    --text:#eaeaf2; --dim:#9a9ab0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(0,240,255,.07), transparent 45%),
+      radial-gradient(ellipse at 85% 90%, rgba(255,45,149,.07), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI", Roboto, Arial, sans-serif;
+    overflow:hidden;
+  }
+  /* ---------- Barra de progreso ---------- */
+  #progress{position:fixed;top:0;left:0;height:5px;width:0%;
+    background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--yellow));
+    z-index:100;transition:width .4s;box-shadow:0 0 12px var(--cyan)}
+  /* ---------- Header ---------- */
+  header{position:fixed;top:5px;left:0;right:0;z-index:90;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 26px;background:rgba(5,5,10,.82);backdrop-filter:blur(6px);
+    border-bottom:1px solid rgba(0,240,255,.25)}
+  header .brand{font-weight:700;letter-spacing:1.5px;font-size:.95rem;color:var(--cyan);text-transform:uppercase}
+  header .teacher{font-size:.9rem;color:var(--yellow)}
+  /* ---------- Slides ---------- */
+  main{position:absolute;top:56px;bottom:64px;left:0;right:0;overflow:hidden}
+  .slide{display:none;height:100%;overflow-y:auto;padding:28px 6vw 40px;scrollbar-width:thin}
+  .slide.active{display:block;animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .time-tag{display:inline-block;font-size:.78rem;padding:3px 12px;border-radius:20px;
+    border:1px solid var(--orange);color:var(--orange);margin-bottom:10px;letter-spacing:1px}
+  h1{font-size:2.6rem;line-height:1.15;margin:.3em 0;
+    background:linear-gradient(90deg,var(--cyan),var(--magenta));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:1.9rem;color:var(--cyan);margin:.3em 0 .6em;text-shadow:0 0 18px rgba(0,240,255,.35)}
+  h3{color:var(--yellow);margin:.6em 0 .35em;font-size:1.2rem}
+  p,li{font-size:1.05rem;line-height:1.65;color:var(--text)}
+  .dim{color:var(--dim)}
+  .accent-m{color:var(--magenta)} .accent-c{color:var(--cyan)}
+  .accent-y{color:var(--yellow)} .accent-g{color:var(--green)}
+  /* ---------- Tarjetas ---------- */
+  .card{background:var(--card);border:1px solid rgba(0,240,255,.22);border-radius:14px;
+    padding:20px 24px;margin:16px 0;box-shadow:0 0 22px rgba(0,240,255,.06)}
+  .card.mag{border-color:rgba(255,45,149,.4);box-shadow:0 0 22px rgba(255,45,149,.08)}
+  .card.yel{border-color:rgba(255,230,0,.35);box-shadow:0 0 22px rgba(255,230,0,.06)}
+  .card.grn{border-color:rgba(57,255,136,.35);box-shadow:0 0 22px rgba(57,255,136,.06)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+  .formula-box{background:var(--card2);border-left:4px solid var(--magenta);border-radius:8px;
+    padding:14px 18px;margin:12px 0;overflow-x:auto;font-size:1.12rem}
+  /* ---------- Botones ---------- */
+  .btn{cursor:pointer;border:none;border-radius:10px;padding:11px 22px;font-size:1rem;
+    font-weight:700;letter-spacing:.5px;transition:.2s;color:#000}
+  .btn.cyan{background:var(--cyan);box-shadow:0 0 14px rgba(0,240,255,.5)}
+  .btn.mag{background:var(--magenta);color:#fff;box-shadow:0 0 14px rgba(255,45,149,.5)}
+  .btn.yel{background:var(--yellow);box-shadow:0 0 14px rgba(255,230,0,.45)}
+  .btn.grn{background:var(--green);box-shadow:0 0 14px rgba(57,255,136,.45)}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+  .reveal{display:none;margin-top:14px}
+  .reveal.show{display:block;animation:fade .4s}
+  /* ---------- Tablas ---------- */
+  table{border-collapse:collapse;margin:12px auto;font-size:1rem}
+  th{background:rgba(0,240,255,.12);color:var(--cyan);padding:9px 18px;border:1px solid rgba(0,240,255,.3)}
+  td{padding:9px 18px;border:1px solid rgba(255,255,255,.14);text-align:center}
+  /* ---------- Agenda ---------- */
+  .agenda-item{display:flex;align-items:center;gap:14px;margin:11px 0}
+  .agenda-bar{height:16px;border-radius:8px;box-shadow:0 0 10px currentColor}
+  .agenda-item span.t{min-width:92px;font-family:monospace;font-size:.95rem;color:var(--dim)}
+  /* ---------- Sliders ---------- */
+  input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:6px;
+    background:linear-gradient(90deg,var(--cyan),var(--magenta));outline:none;margin:10px 0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--yellow);cursor:pointer;box-shadow:0 0 12px var(--yellow);border:2px solid #000}
+  .slider-row{display:flex;align-items:center;gap:14px}
+  .slider-row label{min-width:190px;font-size:.95rem}
+  .slider-val{min-width:70px;text-align:center;font-weight:800;color:var(--yellow);
+    background:var(--card2);border-radius:8px;padding:5px 8px;font-family:monospace}
+  /* ---------- Stat cards ---------- */
+  .stat{background:var(--card2);border-radius:12px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.12)}
+  .stat .lbl{font-size:.8rem;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+  .stat .val{font-size:1.6rem;font-weight:800;font-family:monospace;margin-top:4px}
+  .stat.c .val{color:var(--cyan)} .stat.m .val{color:var(--magenta)}
+  .stat.y .val{color:var(--yellow)} .stat.g .val{color:var(--green)}
+  /* ---------- Gráfico laboratorio ---------- */
+  #labChart{position:relative;height:230px;display:flex;align-items:flex-end;gap:18px;
+    justify-content:center;padding:0 10px;border-bottom:2px solid rgba(255,255,255,.25);margin-top:14px}
+  .bar{width:52px;border-radius:6px 6px 0 0;position:relative;transition:height .35s;
+    background:linear-gradient(180deg,var(--cyan),rgba(0,240,255,.25));box-shadow:0 0 12px rgba(0,240,255,.35)}
+  .bar.at{background:linear-gradient(180deg,var(--magenta),rgba(255,45,149,.25));box-shadow:0 0 14px rgba(255,45,149,.5)}
+  .bar .v{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-family:monospace;font-size:.9rem;color:var(--yellow)}
+  #meanLine{position:absolute;left:0;right:0;border-top:2px dashed var(--green);transition:bottom .35s;z-index:5}
+  #meanLine span{position:absolute;right:4px;top:-20px;color:var(--green);font-size:.8rem;font-family:monospace}
+  /* ---------- Quiz ---------- */
+  .q-card{background:var(--card);border:1px solid rgba(185,103,255,.4);border-radius:14px;
+    padding:18px 22px;margin:18px 0;box-shadow:0 0 18px rgba(185,103,255,.08)}
+  .q-card .qnum{color:var(--purple);font-weight:800;letter-spacing:1px;font-size:.85rem}
+  .q-card .qtxt{margin:8px 0 12px;font-size:1.05rem}
+  .opt{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 15px;border-radius:10px;
+    background:var(--card2);border:1px solid rgba(255,255,255,.18);color:var(--text);
+    font-size:.98rem;cursor:pointer;transition:.18s}
+  .opt:hover:not(:disabled){border-color:var(--cyan);background:rgba(0,240,255,.08);transform:translateX(4px)}
+  .opt:disabled{cursor:default;opacity:.85}
+  .opt.ok{background:rgba(57,255,136,.15);border-color:var(--green);color:var(--green);font-weight:700}
+  .opt.bad{background:rgba(255,45,80,.15);border-color:#ff2d50;color:#ff6b85}
+  .q-fb{display:none;margin-top:10px;padding:11px 14px;border-radius:10px;font-size:.95rem;line-height:1.5}
+  .q-fb.show{display:block;animation:fade .35s}
+  .q-fb.right{background:rgba(57,255,136,.1);border:1px solid var(--green)}
+  .q-fb.wrong{background:rgba(255,45,80,.1);border:1px solid #ff2d50}
+  #scoreBox{background:var(--card2);border:2px solid var(--yellow);border-radius:14px;
+    text-align:center;padding:18px;margin-top:16px;font-size:1.15rem}
+  #scoreBox b{color:var(--yellow);font-size:1.7rem;font-family:monospace}
+  /* ---------- Navegación ---------- */
+  nav{position:fixed;bottom:0;left:0;right:0;height:64px;z-index:90;
+    display:flex;align-items:center;justify-content:space-between;padding:0 26px;
+    background:rgba(5,5,10,.88);backdrop-filter:blur(6px);border-top:1px solid rgba(255,45,149,.3)}
+  #dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .dot{width:11px;height:11px;border-radius:50%;background:#333;cursor:pointer;transition:.2s}
+  .dot.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan);transform:scale(1.25)}
+  #counter{font-family:monospace;color:var(--dim);font-size:.9rem;min-width:64px;text-align:right}
+  /* ---------- Portada ---------- */
+  .cover{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;height:100%}
+  .cover h1{font-size:3.2rem;animation:glow 2.4s ease-in-out infinite alternate}
+  @keyframes glow{from{text-shadow:0 0 12px rgba(0,240,255,.4)}to{text-shadow:0 0 34px rgba(255,45,149,.6)}}
+  .chip{display:inline-block;padding:8px 20px;border-radius:24px;margin:6px;
+    border:1px solid var(--cyan);color:var(--cyan);font-size:.95rem}
+  .chip.m{border-color:var(--magenta);color:var(--magenta)}
+  .chip.y{border-color:var(--yellow);color:var(--yellow)}
+  .steps-line{display:none}
+  .steps-line.show{display:block;animation:fade .4s}
+  .step-step{background:var(--card2);border-left:4px solid var(--cyan);border-radius:8px;padding:10px 16px;margin:8px 0}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<header>
+  <div class="brand">📐 Estadística para Ingenieros</div>
+  <div class="teacher">Docente: <b>Ing. Eduardo Olivos</b></div>
+</header>
+
+<main id="deck">
+
+  <!-- ══════════════ SLIDE 1 · PORTADA ══════════════ -->
+  <section class="slide active">
+    <div class="cover">
+      <div class="chip">Estadística para Ingenieros</div>
+      <div class="chip m">Capítulo 1 · Estadística Unidimensional · pág. 63</div>
+      <h1>MEDIDAS DE DISPERSIÓN</h1>
+      <p class="dim" style="font-size:1.2rem">Rango · Desviación media · Varianza · Desviación típica · Coeficiente de variación</p>
+      <div style="margin-top:22px">
+        <div class="chip y">👨‍🏫 Docente: Ing. Eduardo Olivos</div>
+        <div class="chip">⏱ Duración: 60 minutos</div>
+        <div class="chip m">🎯 1.er ciclo · Ingeniería Industrial</div>
+      </div>
+      <br>
+      <button class="btn mag" onclick="go(1)">Comenzar la sesión ▶</button>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 2 · AGENDA ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ PLAN DE SESIÓN · 60 MIN</span>
+    <h2>🗓 Agenda de la clase</h2>
+    <div class="card">
+      <div class="agenda-item"><span class="t">00 – 05</span><div class="agenda-bar" style="width:9%;background:var(--cyan);color:var(--cyan)"></div><span>Motivación: ¿por qué la media no basta?</span></div>
+      <div class="agenda-item"><span class="t">05 – 15</span><div class="agenda-bar" style="width:18%;background:var(--green);color:var(--green)"></div><span>Rango y desviación media</span></div>
+      <div class="agenda-item"><span class="t">15 – 30</span><div class="agenda-bar" style="width:27%;background:var(--magenta);color:var(--magenta)"></div><span>Varianza: definición, propiedades y cálculo</span></div>
+      <div class="agenda-item"><span class="t">30 – 42</span><div class="agenda-bar" style="width:21%;background:var(--yellow);color:var(--yellow)"></div><span>Desviación típica + laboratorio interactivo</span></div>
+      <div class="agenda-item"><span class="t">42 – 50</span><div class="agenda-bar" style="width:15%;background:var(--orange);color:var(--orange)"></div><span>Coeficiente de variación y puntuaciones típicas</span></div>
+      <div class="agenda-item"><span class="t">50 – 60</span><div class="agenda-bar" style="width:18%;background:var(--purple);color:var(--purple)"></div><span>Evaluación: 5 preguntas de nivel intermedio</span></div>
+    </div>
+    <p class="dim">💡 Las medidas de dispersión son la base del <b style="color:var(--cyan)">control estadístico de calidad</b>, herramienta esencial del ingeniero industrial.</p>
+  </section>
+
+  <!-- ══════════════ SLIDE 3 · MOTIVACIÓN ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 00 – 05 · MOTIVACIÓN</span>
+    <h2>🤔 Dos alumnos, la misma media… ¿el mismo desempeño?</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="color:var(--green)">Alumno A</h3>
+        <p>Notas de tres exámenes: <b>6, 4, 5</b></p>
+        <p>Media = <b class="accent-c">5</b> &nbsp;·&nbsp; Mediana = <b class="accent-c">5</b></p>
+        <p class="dim">Rendimiento estable y homogéneo.</p>
+      </div>
+      <div class="card mag">
+        <h3 style="color:var(--magenta)">Alumno B</h3>
+        <p>Notas de tres exámenes: <b>9, 5, 1</b></p>
+        <p>Media = <b class="accent-c">5</b> &nbsp;·&nbsp; Mediana = <b class="accent-c">5</b></p>
+        <p class="dim">Rendimiento muy irregular.</p>
+      </div>
+    </div>
+    <button class="btn cyan" onclick="showR('rev1',this)">👁 Ver conclusión</button>
+    <div class="reveal card yel" id="rev1">
+      <p>✔ Las medidas de centralización <b>no detectan</b> estas circunstancias. Ambos tienen media y mediana iguales a 5, ¡pero las distribuciones son muy distintas!</p>
+      <p style="margin-top:8px">🏭 <b>En Ingeniería Industrial:</b> dos máquinas pueden llenar bolsas con el mismo peso <i>medio</i>, pero una es precisa y la otra desperdicia material. Las <b class="accent-m">medidas de dispersión</b> indican si los datos están más o menos agrupados respecto de las medidas de centralización, fundamentalmente respecto a la media aritmética.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 4 · RANGO Y DESVIACIÓN MEDIA ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 05 – 15 · PARTE 1</span>
+    <h2>📏 Rango y Desviación Media</h2>
+    <div class="card grn">
+      <h3>Rango o recorrido</h3>
+      <p>Es la diferencia entre el mayor y el menor valor de la variable: indica la <b>longitud del intervalo</b> en el que se hallan todos los datos.</p>
+      <div class="formula-box">\[ R = x_{\max} - x_{\min} \]</div>
+      <p class="dim">⚠ Es una medida importante, pero <b>insuficiente</b> para valorar la homogeneidad de los datos: debe complementarse con otras medidas.</p>
+    </div>
+    <div class="card">
+      <h3>Desviación media</h3>
+      <p>Mide cuánto se desvían <b>en promedio</b> los datos de la media aritmética: es la media de los valores absolutos de las diferencias entre la media y cada dato.</p>
+      <div class="formula-box">
+        \[ D_m = \frac{\displaystyle\sum_{i=1}^{n} \left|x_i - \bar{X}\right|\cdot f_i}{N} \]
+      </div>
+    </div>
+    <button class="btn grn" onclick="showR('rev2',this)">🔧 Ejemplo: control de calidad de piezas</button>
+    <div class="reveal card" id="rev2">
+      <p>Diámetros (mm) de 5 piezas mecanizadas: <b>19.8, 20.1, 20.0, 19.9, 20.2</b></p>
+      <p>✔ Rango: \( R = 20.2 - 19.8 = 0.4 \) mm</p>
+      <p>✔ Media: \( \bar{X} = 20 \) mm</p>
+      <p>\[ D_m = \frac{|19.8-20|+|20.1-20|+|20-20|+|19.9-20|+|20.2-20|}{5} = \frac{0.6}{5} = 0.12 \text{ mm} \]</p>
+      <p class="dim">En promedio, cada pieza se desvía 0.12 mm del diámetro objetivo. ¿Es admisible? Depende de la tolerancia de diseño. 🏭</p>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 5 · VARIANZA ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 15 – 30 · PARTE 2</span>
+    <h2>🎯 La Varianza (σ²)</h2>
+    <div class="card mag">
+      <p>Es la medida de dispersión más popularizada. Eleva al cuadrado las diferencias respecto a la media (evita compensaciones y amplifica las grandes desviaciones) y calcula su promedio.</p>
+      <div class="formula-box">
+        \[ \sigma^2 = \frac{\displaystyle\sum_{i=1}^{n}(x_i-\bar{X})^2\cdot f_i}{N} \]
+      </div>
+      <p>Expresión práctica para el cálculo directo:</p>
+      <div class="formula-box">
+        \[ \sigma^2 = \frac{\displaystyle\sum_{i=1}^{n} x_i^2\cdot f_i}{N} - \bar{X}^{\,2} \]
+      </div>
+      <p class="dim">📌 Se recuerda diciendo: <i>"la varianza es igual a la media de los cuadrados menos el cuadrado de la media"</i>.</p>
+    </div>
+    <div class="card yel">
+      <h3>Propiedades</h3>
+      <ul style="padding-left:22px">
+        <li>\( \text{Var}(X) \ge 0 \) — siempre positiva. \( \sigma^2 = 0 \iff \) todos los datos son iguales.</li>
+        <li>\( \text{Var}(X+b) = \text{Var}(X) \) — sumar una constante no la altera.</li>
+        <li>\( \text{Var}(a\cdot X) = a^2\cdot \text{Var}(X) \) — multiplicar por \(a\) la multiplica por \(a^2\).</li>
+        <li>Si \(X\) e \(Y\) son independientes: \( \text{Var}(X+Y) = \text{Var}(X)+\text{Var}(Y) \).</li>
+      </ul>
+      <p class="accent-m">⚠ Muy sensible a valores extremos y sus unidades son las de los datos <b>al cuadrado</b>.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 6 · VARIANZA PASO A PASO ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 15 – 30 · CÁLCULO GUIADO</span>
+    <h2>🧮 Varianza: cálculo paso a paso</h2>
+    <div class="card">
+      <p>Datos de una muestra de piezas: <b class="accent-c">2, 4, 6, 8</b> &nbsp; <span class="dim">(N = 4)</span></p>
+      <div style="margin-top:12px">
+        <button class="btn mag" onclick="nextStep()">▶ Siguiente paso</button>
+        <button class="btn yel" onclick="resetSteps()">↺ Reiniciar</button>
+      </div>
+      <div style="margin-top:14px">
+        <div class="steps-line" id="st1"><div class="step-step"><b>Paso 1 · Media aritmética</b><br>\[ \bar{X} = \frac{2+4+6+8}{4} = \frac{20}{4} = 5 \]</div></div>
+        <div class="steps-line" id="st2"><div class="step-step" style="border-color:var(--magenta)"><b>Paso 2 · Desviaciones respecto a la media</b><br>\[ 2-5=-3 \quad 4-5=-1 \quad 6-5=+1 \quad 8-5=+3 \]</div></div>
+        <div class="steps-line" id="st3"><div class="step-step" style="border-color:var(--yellow)"><b>Paso 3 · Cuadrados de las desviaciones</b><br>\[ (-3)^2=9 \quad (-1)^2=1 \quad (+1)^2=1 \quad (+3)^2=9 \quad \Rightarrow \sum = 20 \]</div></div>
+        <div class="steps-line" id="st4"><div class="step-step" style="border-color:var(--green)"><b>Paso 4 · Promedio = Varianza</b><br>\[ \sigma^2 = \frac{20}{4} = 5 \qquad \sigma = \sqrt{5} \approx 2.236 \]</div></div>
+        <div class="steps-line" id="st5"><p class="accent-g">✅ Comprobación con la fórmula práctica: \( \sigma^2 = \frac{4+16+36+64}{4} - 5^2 = 30 - 25 = 5 \) ✓</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 7 · DESVIACIÓN TÍPICA ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 30 – 42 · PARTE 3</span>
+    <h2>📐 La Desviación Típica (σ)</h2>
+    <div class="card yel">
+      <p>Término incorporado a la estadística por <b>Karl Pearson en 1894</b>. Se define como la raíz cuadrada positiva de la varianza:</p>
+      <div class="formula-box">
+        \[ \sigma = \sqrt{\frac{\displaystyle\sum_{i=1}^{n}(x_i-\bar{X})^2\cdot f_i}{N}} \qquad \sigma = \sqrt{\frac{\displaystyle\sum_{i=1}^{n} x_i^2\cdot f_i}{N} - \bar{X}^{\,2}} \]
+      </div>
+      <p>🏆 <b>Principal ventaja:</b> su unidad de medida es <b>la misma que la de los datos</b>, lo que hace mucho más sencilla su interpretación. Es la medida de dispersión por excelencia y aparece como tecla directa en cualquier calculadora o software estadístico.</p>
+    </div>
+    <div class="card">
+      <h3>Propiedades</h3>
+      <ul style="padding-left:22px">
+        <li>\( \sigma \ge 0 \) siempre.</li>
+        <li>\( S(X+b) = S(X) \): no varía si sumamos/restamos una constante.</li>
+        <li>\( S(a\cdot X) = |a|\cdot S(X) \): multiplicar los datos por \(a\) multiplica \( \sigma \) por \( |a| \).</li>
+        <li>Está menos influida por las fluctuaciones de los datos que las demás medidas de dispersión.</li>
+      </ul>
+      <p class="accent-m">📉 Cuanto mayor sea \( \sigma \), mayor dispersión respecto a la media y <b>menor representatividad</b> de ésta.</p>
+      <p class="dim">🏀 En el deporte y la industria: una σ pequeña describe un proceso/jugador <b>seguro y regular</b>; una σ grande, uno <b>irregular</b>.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 8 · LABORATORIO ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 30 – 42 · LABORATORIO INTERACTIVO</span>
+    <h2>🧪 Simulador: sensibilidad al valor atípico</h2>
+    <div class="card mag">
+      <p>Una línea produce piezas de <b>50 g</b>. Mueve el deslizador para alterar la última pieza (valor atípico) y observa cómo reaccionan la media, la varianza y la desviación típica.</p>
+      <div class="slider-row">
+        <label>🔧 Pieza 6 (peso en g):</label>
+        <input type="range" id="labSlider" min="20" max="95" value="50" step="1" oninput="updateLab()">
+        <span class="slider-val" id="labX">50</span>
+      </div>
+      <div id="labChart"><div id="meanLine"><span id="meanTag"></span></div></div>
+      <div class="grid3" style="margin-top:16px">
+        <div class="stat c"><div class="lbl">Media x̄</div><div class="val" id="labMean">–</div></div>
+        <div class="stat y"><div class="lbl">Rango R</div><div class="val" id="labRange">–</div></div>
+        <div class="stat m"><div class="lbl">Varianza σ²</div><div class="val" id="labVar">–</div></div>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="stat g"><div class="lbl">Desviación típica σ</div><div class="val" id="labSd">–</div></div>
+        <div class="stat c"><div class="lbl">Desviación media Dm</div><div class="val" id="labDm">–</div></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn cyan" onclick="setLab(50)">↺ Proceso estable (50 g)</button>
+        <button class="btn mag" onclick="setLab(95)">💥 Introducir valor atípico (95 g)</button>
+      </div>
+      <p class="dim" style="margin-top:10px" id="labNote"></p>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 9 · COEFICIENTE DE VARIACIÓN ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 42 – 50 · PARTE 4</span>
+    <h2>⚖ Coeficiente de Variación de Pearson</h2>
+    <div class="card">
+      <p>¿Qué es más homogénea: una población de perros con \( \sigma = 2 \) kg u otra de vacas con \( \sigma = 5 \) kg? <b class="accent-m">El valor numérico de σ por sí solo no permite comparar poblaciones distintas.</b> Recurrimos al coeficiente de variación:</p>
+      <div class="formula-box">
+        \[ CV = \frac{\sigma}{\bar{X}} \qquad \left(\text{usualmente en \%: } CV = \frac{\sigma}{\bar{X}}\cdot 100\right) \]
+      </div>
+      <p>✔ Es un cociente <b>carente de unidades</b>. ✔ Sirve para comparar la dispersión de dos poblaciones distintas: <b class="accent-g">menor CV ⇒ población más homogénea</b>.</p>
+    </div>
+    <div class="card grn">
+      <h3>🎛 Comparador interactivo de homogeneidad</h3>
+      <div class="slider-row"><label>🐕 Perros — media (kg):</label><input type="range" id="cvM1" min="5" max="60" value="12" oninput="updateCV()"><span class="slider-val" id="cvM1v">12</span></div>
+      <div class="slider-row"><label>🐕 Perros — σ (kg):</label><input type="range" id="cvS1" min="0.5" max="15" value="2" step="0.5" oninput="updateCV()"><span class="slider-val" id="cvS1v">2</span></div>
+      <div class="slider-row"><label>🐄 Vacas — media (kg):</label><input type="range" id="cvM2" min="100" max="700" value="450" step="10" oninput="updateCV()"><span class="slider-val" id="cvM2v">450</span></div>
+      <div class="slider-row"><label>🐄 Vacas — σ (kg):</label><input type="range" id="cvS2" min="0.5" max="40" value="5" step="0.5" oninput="updateCV()"><span class="slider-val" id="cvS2v">5</span></div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="stat c" id="cvBox1"><div class="lbl">CV Perros</div><div class="val" id="cv1">–</div></div>
+        <div class="stat m" id="cvBox2"><div class="lbl">CV Vacas</div><div class="val" id="cv2">–</div></div>
+      </div>
+      <p style="text-align:center;margin-top:12px;font-size:1.1rem" id="cvVerdict"></p>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 10 · PUNTUACIONES TÍPICAS ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 42 – 50 · APLICACIÓN</span>
+    <h2>🔄 Puntuaciones típicas (tipificación)</h2>
+    <div class="card">
+      <p>Permiten <b>comparar datos de poblaciones distintas</b>. Se obtienen dividiendo la diferencia entre cada valor y la media por la desviación típica:</p>
+      <div class="formula-box">
+        \[ z = \frac{x - \bar{X}}{S} \]
+      </div>
+      <p>Tras la tipificación se obtiene una variable con <b class="accent-c">media 0</b> y <b class="accent-c">desviación típica 1</b>.</p>
+    </div>
+    <button class="btn cyan" onclick="showR('rev3',this)">📝 Ejemplo: ¿qué nota fue relativamente mejor?</button>
+    <div class="reveal card mag" id="rev3">
+      <p><b>Antonio</b>: nota 6.75 en una clase con media 7.25 y \( \sigma = 1.75 \)</p>
+      <p><b>Alberto</b>: nota 5.75 en una clase con media 4.75 y \( \sigma = 2 \)</p>
+      \[ z_{Antonio} = \frac{6.75-7.25}{1.75} \approx -0.29 \qquad z_{Alberto} = \frac{5.75-4.75}{2} = +0.50 \]
+      <p class="accent-g">✅ Aunque la nota absoluta de Antonio es mayor, <b>Alberto rindió mejor en relación con su clase</b> (su nota está medio desvío típico por encima de la media, mientras que la de Antonio está por debajo).</p>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 11 · FORMULARIO ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">📌 SÍNTESIS</span>
+    <h2>🗂 Formulario resumen</h2>
+    <div class="card">
+      <table style="width:100%">
+        <tr><th style="color:var(--yellow)">Medida</th><th style="color:var(--yellow)">Expresión</th><th style="color:var(--yellow)">Clave</th></tr>
+        <tr><td class="accent-g">Rango</td><td>\( R = x_{\max}-x_{\min} \)</td><td class="dim">Amplitud total; insuficiente sola</td></tr>
+        <tr><td class="accent-g">Desviación media</td><td>\( D_m = \frac{\sum |x_i-\bar{X}| f_i}{N} \)</td><td class="dim">Desviación promedio respecto a x̄</td></tr>
+        <tr><td class="accent-m">Varianza</td><td>\( \sigma^2 = \frac{\sum x_i^2 f_i}{N} - \bar{X}^2 \)</td><td class="dim">Unidades²; sensible a extremos</td></tr>
+        <tr><td class="accent-y">Desviación típica</td><td>\( \sigma = \sqrt{\sigma^2} \)</td><td class="dim">Mismas unidades que los datos</td></tr>
+        <tr><td class="accent-c">Coef. de variación</td><td>\( CV = \frac{\sigma}{\bar{X}} \)</td><td class="dim">Sin unidades; compara poblaciones</td></tr>
+        <tr><td class="accent-c">Puntuación típica</td><td>\( z = \frac{x-\bar{X}}{S} \)</td><td class="dim">Tipifica: media 0, σ = 1</td></tr>
+      </table>
+    </div>
+    <div class="card grn">
+      <h3>💼 ¿Por qué importa al ingeniero industrial?</h3>
+      <ul style="padding-left:22px">
+        <li><b>Control de calidad:</b> tolerancias, piezas rechazadas, capacidad de proceso.</li>
+        <li><b>Procesos:</b> regularidad de tiempos de ciclo y de llenado.</li>
+        <li><b>Decisiones:</b> comparar máquinas, proveedores y lotes con CV.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 12 · EVALUACIÓN ══════════════ -->
+  <section class="slide">
+    <span class="time-tag">⏱ 50 – 60 · EVALUACIÓN</span>
+    <h2>✍ Evaluación · 5 preguntas (nivel intermedio)</h2>
+    <p class="dim">Selecciona una alternativa por pregunta. Recibirás retroalimentación inmediata.</p>
+    <div id="quizBox"></div>
+    <div id="scoreBox">
+      Aciertos: <b id="scoreVal">0 / 5</b>
+      <p id="scoreMsg" class="dim" style="margin-top:6px">Responde las 5 preguntas para ver tu resultado.</p>
+      <br><button class="btn yel" onclick="buildQuiz()">↺ Reiniciar evaluación</button>
+    </div>
+  </section>
+
+  <!-- ══════════════ SLIDE 13 · CIERRE ══════════════ -->
+  <section class="slide">
+    <div class="cover">
+      <h2 style="font-size:2.3rem">🎓 Conclusiones de la sesión</h2>
+      <div class="card" style="text-align:left;max-width:820px">
+        <ul style="padding-left:22px;line-height:2.1">
+          <li>Las medidas de centralización <b>no bastan</b> para describir una distribución: necesitamos medir su <b class="accent-m">variabilidad</b>.</li>
+          <li><b class="accent-g">Rango y desviación media</b>: primera aproximación a la dispersión.</li>
+          <li><b class="accent-m">Varianza</b>: promedio de cuadrados de las desviaciones; base matemática de la inferencia.</li>
+          <li><b class="accent-y">Desviación típica</b>: la medida por excelencia, en las mismas unidades de los datos.</li>
+          <li><b class="accent-c">Coeficiente de variación</b>: permite comparar la homogeneidad entre poblaciones distintas.</li>
+        </ul>
+      </div>
+      <div style="margin-top:18px">
+        <div class="chip">📚 Ref. Cañas & Galo — Estadística, probabilidad e inferencia · Cap. 1, pág. 63</div>
+        <div class="chip y">👨‍🏫 Ing. Eduardo Olivos · Estadística para Ingenieros</div>
+      </div>
+      <br><button class="btn mag" onclick="go(0)">⏮ Volver al inicio</button>
+    </div>
+  </section>
+
+</main>
+
+<nav>
+  <button class="btn cyan" id="btnPrev" onclick="prev()">◀ Anterior</button>
+  <div id="dots"></div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <span id="counter">1 / 13</span>
+    <button class="btn mag" id="btnNext" onclick="next()">Siguiente ▶</button>
+  </div>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+/* ══════════ NAVEGACIÓN ══════════ */
+const slides = document.querySelectorAll('.slide');
+const dotsBox = document.getElementById('dots');
+let cur = 0;
+slides.forEach((_,i)=>{
+  const d=document.createElement('div'); d.className='dot'+(i===0?' on':'');
+  d.onclick=()=>go(i); dotsBox.appendChild(d);
+});
+function go(i){
+  if(i<0||i>=slides.length) return;
+  slides[cur].classList.remove('active');
+  dotsBox.children[cur].classList.remove('on');
+  cur=i;
+  slides[cur].classList.add('active');
+  dotsBox.children[cur].classList.add('on');
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('btnPrev').style.visibility=cur===0?'hidden':'visible';
+  document.getElementById('btnNext').style.visibility=cur===slides.length-1?'hidden':'visible';
+  slides[cur].scrollTop=0;
+}
+function next(){go(cur+1)} function prev(){go(cur-1)}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')next(); if(e.key==='ArrowLeft')prev();
+});
+go(0);
+
+/* ══════════ REVELADOS ══════════ */
+function showR(id,btn){
+  const el=document.getElementById(id);
+  el.classList.toggle('show');
+  btn.textContent = el.classList.contains('show') ? '🙈 Ocultar' : btn.dataset.t || btn.textContent;
+}
+
+/* ══════════ VARIANZA PASO A PASO ══════════ */
+let stepIdx=0;
+function nextStep(){
+  stepIdx++;
+  if(stepIdx<=5){
+    const el=document.getElementById('st'+stepIdx);
+    el.classList.add('show');
+    renderMathInElement(el,{delimiters:DELIMS});
+  }
+}
+function resetSteps(){
+  stepIdx=0;
+  for(let i=1;i<=5;i++)document.getElementById('st'+i).classList.remove('show');
+}
+
+/* ══════════ LABORATORIO ══════════ */
+const baseData=[50,52,48,51,49];
+function stats(arr){
+  const n=arr.length, mean=arr.reduce((a,b)=>a+b,0)/n;
+  const v=arr.reduce((a,b)=>a+(b-mean)**2,0)/n;
+  const dm=arr.reduce((a,b)=>a+Math.abs(b-mean),0)/n;
+  return {mean, var:v, sd:Math.sqrt(v), dm, range:Math.max(...arr)-Math.min(...arr)};
+}
+function setLab(v){document.getElementById('labSlider').value=v;updateLab();}
+function updateLab(){
+  const x=+document.getElementById('labSlider').value;
+  document.getElementById('labX').textContent=x;
+  const data=[...baseData,x], s=stats(data);
+  document.getElementById('labMean').textContent=s.mean.toFixed(2)+' g';
+  document.getElementById('labRange').textContent=s.range.toFixed(1)+' g';
+  document.getElementById('labVar').textContent=s.var.toFixed(2);
+  document.getElementById('labSd').textContent=s.sd.toFixed(2)+' g';
+  document.getElementById('labDm').textContent=s.dm.toFixed(2)+' g';
+  const chart=document.getElementById('labChart');
+  chart.querySelectorAll('.bar').forEach(b=>b.remove());
+  data.forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='bar'+(i===5?' at':'');
+    b.style.height=(v*2)+'px';
+    b.innerHTML='<span class="v">'+v+'</span>';
+    chart.appendChild(b);
+  });
+  const ml=document.getElementById('meanLine');
+  ml.style.bottom=(s.mean*2)+'px';
+  document.getElementById('meanTag').textContent='x̄ = '+s.mean.toFixed(2)+' g';
+  const note=document.getElementById('labNote');
+  note.textContent = x===50
+    ? '✅ Proceso estable: σ ≈ '+s.sd.toFixed(2)+' g. Los datos se agrupan cerca de la media.'
+    : '⚠ Valor atípico detectado: σ creció hasta '+s.sd.toFixed(2)+' g. ¡Observa cómo un solo dato dispara la dispersión! La media y la varianza son muy sensibles a valores extremos.';
+}
+updateLab();
+
+/* ══════════ COMPARADOR CV ══════════ */
+function updateCV(){
+  const m1=+cvM1.value,s1=+cvS1.value,m2=+cvM2.value,s2=+cvS2.value;
+  cvM1v.textContent=m1; cvS1v.textContent=s1; cvM2v.textContent=m2; cvS2v.textContent=s2;
+  const c1=s1/m1*100, c2=s2/m2*100;
+  document.getElementById('cv1').textContent=c1.toFixed(2)+' %';
+  document.getElementById('cv2').textContent=c2.toFixed(2)+' %';
+  const b1=document.getElementById('cvBox1'), b2=document.getElementById('cvBox2');
+  b1.style.outline=''; b2.style.outline='';
+  const vd=document.getElementById('cvVerdict');
+  if(c1<c2){ b1.style.outline='3px solid var(--green)';
+    vd.innerHTML='🏆 La población de <b class="accent-g">perros es más homogénea</b> (CV menor), aunque su σ sea distinta.';
+  } else if(c2<c1){ b2.style.outline='3px solid var(--green)';
+    vd.innerHTML='🏆 La población de <b class="accent-g">vacas es más homogénea</b> (CV menor), a pesar de tener mayor σ.';
+  } else { vd.innerHTML='⚖ Ambas poblaciones presentan la misma homogeneidad relativa.'; }
+}
+updateCV();
+
+/* ══════════ EVALUACIÓN ══════════ */
+const quiz=[
+ {q:"Los pesos de cinco piezas mecanizadas son: 10, 12, 14, 16 y 18 gramos. ¿Cuál es la desviación media de la distribución?",
+  opts:["1.6 g","2.0 g","2.4 g","4.0 g"], a:2,
+  exp:"La media es x̄ = 70/5 = 14 g. Las desviaciones absolutas son 4, 2, 0, 2, 4 (suman 12). Entonces Dm = 12/5 = 2.4 g."},
+ {q:"La varianza de la resistencia de un lote de cables es σ² = 25. Si a todos los datos se les suma 3 unidades por una corrección de calibración, la nueva varianza es:",
+  opts:["28","25","34","196"], a:1,
+  exp:"Propiedad de la varianza: Var(X + b) = Var(X). Sumar una constante desplaza los datos pero no cambia su dispersión: σ² sigue siendo 25."},
+ {q:"Si todos los valores de una distribución se multiplican por 4, entonces:",
+  opts:["La desviación típica se multiplica por 4","La desviación típica se multiplica por 2","La desviación típica no cambia","La desviación típica se multiplica por 16"], a:0,
+  exp:"S(a·X) = |a|·S(X): la desviación típica se multiplica por 4. Es la VARIANZA la que se multiplica por a² = 16."},
+ {q:"Máquina A: llenado medio 100 ml, σ = 5 ml. Máquina B: llenado medio 250 ml, σ = 10 ml. ¿Cuál máquina es más homogénea (más precisa en términos relativos)?",
+  opts:["La máquina A, porque su σ es menor","La máquina B, porque su CV es menor","Son igualmente homogéneas","No puede determinarse sin conocer los datos"], a:1,
+  exp:"CV_A = 5/100 = 5% y CV_B = 10/250 = 4%. Como CV_B < CV_A, la máquina B es relativamente más homogénea, aunque su σ absoluta sea mayor."},
+ {q:"Si la varianza de una distribución es igual a cero, se puede afirmar que:",
+  opts:["Los datos están muy dispersos","La media también es cero","Todos los valores son iguales y coinciden con la media","La mitad de los valores son negativos"], a:2,
+  exp:"σ² = 0 implica que (xᵢ − x̄)² = 0 para todo i; es decir, todos los datos son idénticos y coinciden con la media aritmética."}
+];
+let answered=0, correct=0;
+function buildQuiz(){
+  answered=0; correct=0;
+  document.getElementById('scoreVal').textContent='0 / 5';
+  document.getElementById('scoreMsg').textContent='Responde las 5 preguntas para ver tu resultado.';
+  const box=document.getElementById('quizBox'); box.innerHTML='';
+  quiz.forEach((item,qi)=>{
+    const card=document.createElement('div'); card.className='q-card';
+    card.innerHTML='<div class="qnum">PREGUNTA '+(qi+1)+' / 5</div><div class="qtxt">'+item.q+'</div>';
+    item.opts.forEach((op,oi)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=String.fromCharCode(65+oi)+') '+op;
+      b.onclick=()=>answer(qi,oi,b,card);
+      card.appendChild(b);
+    });
+    const fb=document.createElement('div'); fb.className='q-fb'; card.appendChild(fb);
+    box.appendChild(card);
+  });
+}
+function answer(qi,oi,btn,card){
+  const item=quiz[qi], opts=card.querySelectorAll('.opt');
+  if([...opts].some(o=>o.disabled)) return;
+  opts.forEach((o,i)=>{o.disabled=true; if(i===item.a)o.classList.add('ok');});
+  const fb=card.querySelector('.q-fb');
+  answered++;
+  if(oi===item.a){ correct++;
+    fb.className='q-fb show right'; fb.innerHTML='✅ <b>¡Correcto!</b> '+item.exp;
+  } else { btn.classList.add('bad');
+    fb.className='q-fb show wrong'; fb.innerHTML='❌ <b>Incorrecto.</b> '+item.exp;
+  }
+  document.getElementById('scoreVal').textContent=correct+' / 5';
+  if(answered===5){
+    let msg;
+    if(correct===5) msg='🏆 ¡Excelente! Dominas las medidas de dispersión. Estás listo para aplicarlas en control de calidad.';
+    else if(correct>=3) msg='✅ ¡Buen trabajo! Revisa la retroalimentación de las preguntas falladas para consolidar.';
+    else msg='📌 Debes repasar: vuelve al formulario resumen y al laboratorio interactivo, luego reintenta.';
+    document.getElementById('scoreMsg').innerHTML=msg;
+  }
+}
+buildQuiz();
+
+/* ══════════ KATEX ══════════ */
+const DELIMS=[
+  {left:'$$',right:'$$',display:true},
+  {left:'\\[',right:'\\]',display:true},
+  {left:'\\(',right:'\\)',display:false}
+];
+renderMathInElement(document.body,{delimiters:DELIMS,throwOnError:false});
+</script>
+</body>
+</html>
